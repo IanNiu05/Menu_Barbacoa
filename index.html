@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Menú Digital 🔥</title>
+    <title>Menú Digital</title>
     <!-- Librería para leer el CSV de Google Sheets -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <!-- Librería para los logos de Redes Sociales -->
@@ -80,7 +80,7 @@
         .btn-social.instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%); }
         .btn-social.whatsapp { background-color: #25D366; }
         .btn-social.googlemaps { background-color: #ea4335; }
-        .btn-social.tiktok { background-color: #000000; }
+        .btn-social.tiktok { background-color: #000000; border: 1px solid #333; }
         .btn-social.generico { background-color: #555555; }
         .footer-copy { font-size: 0.75rem; color: #555; margin-top: 10px; }
 
@@ -143,7 +143,7 @@
 
     <script>
         const sheetID = '1Yf2x7wxdH5qiP4b8KOpgBHB_WQ51O83VQT4y6D4dZPU';
-        const urlMenuCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/export?format=csv&gviz/tq?tq=SELECT%20*`;
+        const urlMenuCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/export?format=csv`;
         const urlPromosCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=Promos`;
         const urlRedesCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=Redes`;
         
@@ -222,11 +222,11 @@
                         const colorClase = mapaIconos[redKey] ? redKey : 'generico';
 
                         const boton = document.createElement('a');
-                        boton.href = link;
+                        boton.href = link.trim();
                         boton.target = '_blank';
                         boton.rel = 'noopener noreferrer';
                         boton.className = `btn-social ${colorClase}`;
-                        boton.title = nombre;
+                        boton.title = nombre.trim();
                         boton.innerHTML = `<i class="${iconoClase}"></i>`;
 
                         contenedor.appendChild(boton);
@@ -292,8 +292,9 @@
             const categorias = {};
             listaMenuData.forEach((item, index) => {
                 item._posicion = index;
-                if(!categorias[item.Categoría]) categorias[item.Categoría] = [];
-                categorias[item.Categoría].push(item);
+                const catLimpia = item.Categoría.trim();
+                if(!categorias[catLimpia]) categorias[catLimpia] = [];
+                categorias[catLimpia].push(item);
             });
 
             let esPrimero = true;
@@ -307,7 +308,7 @@
                 HTMLCompleto += `<div id="${idCat}" class="categoria"><h2 class="categoria-titulo">${cat}</h2>`;
 
                 categorias[cat].forEach(item => {
-                    const descCorta = (item.Descripción && item.Descripción !== '-') ? item.Descripción : 'Delicioso platillo preparado al momento.';
+                    const descCorta = (item.Descripción && item.Descripción.trim() !== '-' && item.Descripción.trim() !== '') ? item.Descripción.trim() : 'Delicioso platillo preparado al momento.';
                     const rutaImg = (item.Imagen && item.Imagen.trim() !== '') ? item.Imagen.trim() : 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80';
                     const miniImg = (item.Imagen && item.Imagen.trim() !== '') ? `<img src="${item.Imagen.trim()}" class="item-img-mini" alt="${item.Producto}" onerror="this.style.display='none'">` : ``;
 
@@ -361,7 +362,7 @@
             tarjetaSeleccionada.classList.add('seleccionado');
 
             if (window.innerWidth > 820) {
-                const descText = (item.Descripción && item.Descripción !== '-') ? item.Descripción : 'Delicioso platillo preparado al momento.';
+                const descText = (item.Descripción && item.Descripción.trim() !== '-' && item.Descripción.trim() !== '') ? item.Descripción.trim() : 'Delicioso platillo preparado al momento.';
                 const imgSrc = (item.Imagen && item.Imagen.trim() !== '') ? item.Imagen.trim() : 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80';
                 document.getElementById('previewTitulo').innerText = item.Producto;
                 document.getElementById('previewPrecio').innerText = item.Precio;
@@ -391,7 +392,5 @@
             dots.forEach((dot, i) => { dot.classList.toggle('activo', i === index); });
         }
     </script>
-</body>
-</html>
 </body>
 </html>
