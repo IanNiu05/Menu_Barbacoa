@@ -11,6 +11,7 @@
     
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
         body { 
             background-color: #0d0d0d; 
             color: #ffffff; 
@@ -144,48 +145,94 @@
     <script>
         const sheetID = '1Yf2x7wxdH5qiP4b8KOpgBHB_WQ51O83VQT4y6D4dZPU';
         const urlMenuCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/export?format=csv`;
-        const urlPromosCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=Promos`;
-        const urlRedesCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=Redes`;
+        const urlSheetCSV = (nombreHoja) => `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(nombreHoja)}`;
+        const urlCategoriasCSV = urlSheetCSV('Categorias');
+        const urlPromosCSV = urlSheetCSV('Promos');
+        const urlRedesCSV = urlSheetCSV('Redes');
         
         let listaMenuData = [];
         let slideActual = 0;
         let carruselTimer = null;
 
+        function cargarCSV(url) {
+            return new Promise((resolve, reject) => {
+                Papa.parse(url, {
+                    download: true,
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: (resultados) => resolve(resultados.data || []),
+                    error: (err) => reject(err)
+                });
+            });
+        }
+
         // Cargar Redes Sociales
-        Papa.parse(urlRedesCSV, {
-            download: true,
-            header: true,
-            complete: function(resultados) {
-                renderizarRedes(resultados.data);
-            },
-            error: function() {
-                console.log("No se pudo cargar la pestaña Redes");
-            }
-        });
+        cargarCSV(urlRedesCSV)
+            .then(datos => renderizarRedes(datos))
+            .catch(() => console.log("No se pudo cargar la pestaña Redes"));
 
         // Cargar Promos
-        Papa.parse(urlPromosCSV, {
-            download: true,
-            header: true,
-            complete: function(resultados) {
-                renderizarPromos(resultados.data);
-            },
-            error: function() {
-                renderizarPromos([]);
-            }
-        });
+        cargarCSV(urlPromosCSV)
+            .then(datos => renderizarPromos(datos))
+            .catch(() => renderizarPromos([]));
 
-        // Cargar Menú
-        Papa.parse(urlMenuCSV, {
-            download: true,
-            header: true,
-            complete: function(resultados) {
-                renderizarMenu(resultados.data);
-            },
-            error: function() {
-                document.getElementById('pantallaCarga').innerText = "Hubo un error cargando el menú. Verifica la conexión.";
+        // Cargar Menú por pestañas de categoría (con respaldo a la hoja Menú)
+        async function cargarMenuCompleto() {
+            try {
+                const filasCategorias = await cargarCSV(urlCategoriasCSV);
+                const nombresCategorias = filasCategorias
+                    .map(fila => {
+                        const nombre = String(obtenerCampo(fila, ['categoria', 'nombre', 'hoja']) || Object.values(fila)[0] || '').trim();
+                        const estado = String(obtenerCampo(fila, ['estado', 'status']) || 'Activo').trim().toLowerCase();
+                        return { nombre, estado };
+                    })
+                    .filter(c => c.nombre !== '' && !c.estado.includes('inactiv') && !c.estado.includes('ocult'))
+                    .map(c => c.nombre);
+
+                if (nombresCategorias.length > 0) {
+                    const hojas = await Promise.all(
+                        nombresCategorias.map(cat =>
+                            cargarCSV(urlSheetCSV(cat))
+                                .then(filas => ({ cat, filas }))
+                                .catch(() => ({ cat, filas: [] }))
+                        )
+                    );
+
+                    const datosUnificados = [];
+                    hojas.forEach(({ cat, filas }) => {
+                        filas.forEach(fila => {
+                            const producto = String(obtenerCampo(fila, ['producto', 'nombre', 'platillo']) || '').trim();
+                            const estado = String(obtenerCampo(fila, ['estado', 'status']) || 'Activo').trim().toLowerCase();
+                            if (!producto || estado.includes('inactiv') || estado.includes('ocult')) return;
+
+                            datosUnificados.push({
+                                Categoría: cat,
+                                Producto: producto,
+                                Precio: String(obtenerCampo(fila, ['precio', 'costo']) || '').trim(),
+                                Descripción: String(obtenerCampo(fila, ['descripcion', 'detalle']) || '').trim(),
+                                Imagen: String(obtenerCampo(fila, ['imagen', 'img', 'foto']) || '').trim()
+                            });
+                        });
+                    });
+
+                    if (datosUnificados.length > 0) {
+                        renderizarMenu(datosUnificados);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.log("Cargando hoja única Menú como respaldo...");
             }
-        });
+
+            // Respaldo: leer hoja principal Menú
+            cargarCSV(urlMenuCSV)
+                .then(datos => renderizarMenu(datos))
+                .catch(() => {
+                    document.getElementById('pantallaCarga').innerText = "Hubo un error cargando el menú. Verifica la conexión.";
+                });
+        }
+
+        cargarMenuCompleto();
 
         function obtenerCampo(objeto, nombresPosibles) {
             if (!objeto) return '';
@@ -253,8 +300,8 @@
 
             if (promosActivas.length === 0) {
                 promosActivas = [
-                    { titulo: "1 kg de Barbacoa + Consomé Gratis", etiqueta: "Especial del Día 🔥", imagen: "img/promo1.jpg" },
-                    { titulo: "Chilaquiles + Café de Olla por $149", etiqueta: "Paquete Mañanero ☕", imagen: "img/promo2.jpg" }
+                    { titulo: "1 kg de Barbacoa + Consomé Gratis", etiqueta: "Especial del Día 🔥", imagen: "img/CuartitoB.jpg" },
+                    { titulo: "Chilaquiles + Café de Olla por $149", etiqueta: "Paquete Mañanero ☕", imagen: "img/chilaquiles.jpg" }
                 ];
             }
 
@@ -301,7 +348,7 @@
             let HTMLCompleto = '';
 
             Object.keys(categorias).forEach(cat => {
-                const idCat = cat.replace(/\s+/g, '-').toLowerCase();
+                const idCat = cat.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '-').toLowerCase();
                 const claseActivo = esPrimero ? 'class="activo"' : '';
                 nav.innerHTML += `<a href="#${idCat}" ${claseActivo}>${cat}</a>`;
 
@@ -310,7 +357,7 @@
                 categorias[cat].forEach(item => {
                     const descCorta = (item.Descripción && item.Descripción.trim() !== '-' && item.Descripción.trim() !== '') ? item.Descripción.trim() : 'Delicioso platillo preparado al momento.';
                     const rutaImg = (item.Imagen && item.Imagen.trim() !== '') ? item.Imagen.trim() : 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80';
-                    const miniImg = (item.Imagen && item.Imagen.trim() !== '') ? `<img src="${item.Imagen.trim()}" class="item-img-mini" alt="${item.Producto}" onerror="this.style.display='none'">` : ``;
+                    const miniImg = (item.Imagen && item.Imagen.trim() !== '') ? `<img src="${item.Imagen.trim()}" class="item-img-mini" loading="lazy" alt="${item.Producto}" onerror="this.style.display='none'">` : ``;
 
                     HTMLCompleto += `
                         <div class="item-card" id="item-card-${item._posicion}" onclick="seleccionarPorIndice(${item._posicion})">
@@ -323,7 +370,7 @@
                                 <div class="item-precio">${item.Precio}</div>
                             </div>
                             <div class="item-detalles-desplegable">
-                                <img src="${rutaImg}" class="desc-full-img" alt="${item.Producto}" onerror="this.style.display='none'">
+                                <img src="${rutaImg}" class="desc-full-img" loading="lazy" alt="${item.Producto}" onerror="this.style.display='none'">
                                 <p class="desc-full-titulo">Descripción Completa</p>
                                 <p class="desc-full-texto">${descCorta}</p>
                             </div>
