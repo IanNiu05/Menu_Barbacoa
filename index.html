@@ -241,37 +241,37 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center 54%;
-            filter: brightness(0.76) contrast(1.06) saturate(1.08);
-            transform: scale(1.08);
+            object-position: center 55%;
+            filter: brightness(0.95) contrast(1.04) saturate(1.06);
+            transform: scale(1.06);
             transition: transform 6.2s ease-out, filter 0.7s ease;
             pointer-events: none;
         }
 
         .hero-slide.activo .hero-photo-stage img {
-            transform: scale(1.01);
+            transform: scale(1);
         }
 
-        /* Viñeta lateral + inferior para que la foto brille al centro y el texto sea 100% nítido */
+        /* Viñeta lateral suave para dejar el centro (la comida) 100% brillante y clara */
         .hero-vignette {
             position: absolute;
             inset: 0;
             background:
-                linear-gradient(90deg, rgba(12, 9, 7, 0.9) 0%, rgba(12, 9, 7, 0.5) 34%, rgba(12, 9, 7, 0.14) 50%, rgba(12, 9, 7, 0.78) 76%, rgba(12, 9, 7, 0.94) 100%),
-                linear-gradient(to bottom, rgba(12, 9, 7, 0.68) 0%, transparent 24%, transparent 66%, rgba(15, 12, 10, 0.96) 100%);
+                linear-gradient(90deg, rgba(12, 9, 7, 0.88) 0%, rgba(12, 9, 7, 0.48) 28%, rgba(12, 9, 7, 0.04) 48%, rgba(12, 9, 7, 0.04) 62%, rgba(12, 9, 7, 0.72) 82%, rgba(12, 9, 7, 0.92) 100%),
+                linear-gradient(to bottom, rgba(12, 9, 7, 0.58) 0%, transparent 20%, transparent 72%, rgba(15, 12, 10, 0.95) 100%);
             pointer-events: none;
         }
 
-        /* Rejilla editorial de 3 zonas: Izquierda (Título/CTA) · Centro (Foto) · Derecha (01/02 + Desc) */
+        /* Rejilla editorial de 3 zonas: Izquierda (Título/CTA) · Centro amplio libre (Foto) · Derecha (01/02 + Desc) */
         .hero-content {
             position: relative;
             z-index: 10;
             max-width: 1280px;
             height: 100%;
             margin: 0 auto;
-            padding: 96px 32px 86px 32px;
+            padding: 96px 36px 86px 36px;
             display: grid;
-            grid-template-columns: minmax(280px, 1.05fr) minmax(120px, 0.7fr) minmax(240px, 0.72fr);
+            grid-template-columns: minmax(250px, 390px) 1fr minmax(210px, 275px);
             align-items: center;
             gap: 24px;
         }
@@ -286,8 +286,8 @@
             font-family: 'Montserrat', sans-serif;
             font-style: italic;
             font-weight: 800;
-            font-size: clamp(0.85rem, 1.3vw, 1.08rem);
-            letter-spacing: 2.2px;
+            font-size: clamp(0.8rem, 1.15vw, 1rem);
+            letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--gold);
             margin-bottom: 10px;
@@ -304,12 +304,12 @@
             font-family: 'Montserrat', sans-serif;
             font-style: italic;
             font-weight: 900;
-            font-size: clamp(2.15rem, 4.9vw, 4.15rem);
-            line-height: 0.96;
-            letter-spacing: -1px;
+            font-size: clamp(1.9rem, 3.5vw, 3.25rem);
+            line-height: 1;
+            letter-spacing: -0.8px;
             text-transform: uppercase;
-            margin-bottom: 24px;
-            text-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+            margin-bottom: 22px;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
         }
 
         .hero-headline .line-1,
@@ -1133,16 +1133,17 @@
         }
 
         /* =====================================================
-           RESPONSIVE (TABLET Y CELULAR)
+           RESPONSIVE (TABLET Y CELULAR — FOTO LIMPIA SIN TEXTO ENCIMA)
         ===================================================== */
-        @media (max-width: 960px) {
-            .hero-content {
-                grid-template-columns: 1fr 0.72fr;
-                padding: 90px 24px 90px 24px;
-            }
+        @keyframes heroMobileFade {
+            from { opacity: 0.25; }
+            to { opacity: 1; }
+        }
 
-            .hero-center-spacer {
-                display: none;
+        @media (max-width: 1040px) {
+            .hero-content {
+                grid-template-columns: minmax(230px, 340px) 1fr minmax(190px, 240px);
+                padding: 90px 24px 86px 24px;
             }
         }
 
@@ -1156,66 +1157,150 @@
             }
 
             .hero-slider {
-                height: clamp(470px, 72vh, 580px);
+                height: auto;
+                background: var(--bg-main);
             }
 
             .hero-topbar {
-                padding: calc(16px + env(safe-area-inset-top)) 20px 12px 20px;
+                position: relative;
+                padding: calc(14px + env(safe-area-inset-top)) 18px 12px 18px;
+                background: #0d0a08;
+                border-bottom: 1px solid var(--border-subtle);
             }
 
             .hero-brand-sub {
                 display: none;
             }
 
-            .hero-vignette {
-                background:
-                    linear-gradient(to bottom, rgba(12, 9, 7, 0.74) 0%, rgba(12, 9, 7, 0.12) 34%, rgba(12, 9, 7, 0.65) 68%, rgba(15, 12, 10, 0.98) 100%);
+            .hero-track {
+                height: auto;
             }
 
-            .hero-content {
-                grid-template-columns: 1fr;
-                align-content: end;
-                padding: 78px 20px 92px 20px;
-                gap: 10px;
+            .hero-slide {
+                display: none;
+                position: relative;
+                inset: auto;
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
             }
 
-            .hero-right {
-                order: -1;
-                justify-self: end;
-                position: absolute;
-                top: calc(68px + env(safe-area-inset-top));
-                right: 20px;
-                max-width: none;
+            .hero-slide.activo {
+                display: block;
+                animation: heroMobileFade 0.45s var(--ease-smooth);
             }
 
-            .hero-desc {
+            .hero-bg-mood {
                 display: none;
             }
 
+            /* Foto 100% limpia y protagonista en relación 4:3 sin texto tapando la comida */
+            .hero-photo-stage {
+                position: relative;
+                inset: auto;
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                max-height: 380px;
+                background: #14100d;
+            }
+
+            .hero-photo-stage img {
+                filter: brightness(0.98) contrast(1.03) saturate(1.06);
+                transform: scale(1);
+                object-position: center center;
+            }
+
+            .hero-vignette {
+                background: linear-gradient(to bottom, transparent 74%, rgba(15, 12, 10, 0.96) 100%);
+            }
+
+            .hero-content {
+                height: auto;
+                grid-template-columns: 1fr;
+                padding: 16px 20px 10px 20px;
+                gap: 10px;
+                background: var(--bg-main);
+            }
+
+            .hero-center-spacer {
+                display: none;
+            }
+
+            .hero-left {
+                order: 1;
+            }
+
+            .hero-right {
+                order: 2;
+                justify-self: start;
+                max-width: 100%;
+                position: static;
+                gap: 6px;
+            }
+
             .hero-counter {
+                position: absolute;
+                top: 16px;
+                right: 20px;
                 margin-bottom: 0;
             }
 
             .hero-counter-cur {
-                font-size: 1.25rem;
+                font-size: 1.15rem;
+            }
+
+            .hero-eyebrow {
+                font-size: 0.78rem;
+                margin-bottom: 6px;
+                padding-right: 68px;
             }
 
             .hero-headline {
-                font-size: clamp(1.85rem, 8vw, 2.6rem);
-                margin-bottom: 16px;
+                font-size: clamp(1.65rem, 6.8vw, 2.3rem);
+                margin-bottom: 12px;
+                text-shadow: none;
+            }
+
+            .hero-desc {
+                display: block;
+                font-size: 0.86rem;
+                line-height: 1.55;
+                color: var(--text-secondary);
+                text-shadow: none;
+                margin-bottom: 6px;
             }
 
             .hero-cta {
-                padding: 11px 22px;
+                padding: 10px 22px;
                 font-size: 0.72rem;
+                margin-top: 2px;
             }
 
             .hero-bottombar {
-                padding: 0 20px 20px 20px;
+                position: relative;
+                bottom: auto;
+                padding: 10px 20px 20px 20px;
+                background: var(--bg-main);
+                align-items: center;
+                border-bottom: 1px solid var(--border-subtle);
+            }
+
+            .hero-controls {
+                flex-direction: row;
+                align-items: center;
+                gap: 16px;
             }
 
             .hero-arrows {
-                gap: 34px;
+                gap: 10px;
+            }
+
+            .hero-arrow {
+                border: 1px solid var(--border-subtle);
+                background: var(--bg-surface);
+                width: 34px;
+                height: 34px;
+                font-size: 0.82rem;
             }
 
             .hero-follow-label {
@@ -1638,8 +1723,8 @@
                         <div class="hero-bg-mood"></div>
                         <div class="hero-photo-stage">
                             <img src="${escaparHTML(img)}" alt="${escaparHTML(p.titulo)}" onerror="this.src='${FALLBACK_IMG}';">
+                            <div class="hero-vignette"></div>
                         </div>
-                        <div class="hero-vignette"></div>
                         <div class="hero-content">
                             <div class="hero-left">
                                 <span class="hero-eyebrow">${escaparHTML(p.etiqueta)}</span>
