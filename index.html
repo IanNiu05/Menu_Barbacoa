@@ -237,19 +237,39 @@
             transition: none;
         }
 
+        @keyframes heroKenBurns {
+            from { transform: scale(1.11); }
+            to { transform: scale(1); }
+        }
+
+        @keyframes heroEnterLeft {
+            from { opacity: 0; transform: translateX(-38px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes heroEnterRight {
+            from { opacity: 0; transform: translateX(32px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes heroEnterUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .hero-photo-stage img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: center 55%;
             filter: brightness(0.95) contrast(1.04) saturate(1.06);
-            transform: scale(1.06);
-            transition: transform 6.2s ease-out, filter 0.7s ease;
+            transform: scale(1.11);
+            will-change: transform;
             pointer-events: none;
         }
 
         .hero-slide.activo .hero-photo-stage img {
-            transform: scale(1);
+            animation: heroKenBurns 6.2s ease-out forwards;
         }
 
         /* Viñeta lateral suave para dejar el centro (la comida) 100% brillante y clara */
@@ -292,8 +312,6 @@
             color: var(--gold);
             margin-bottom: 10px;
             opacity: 0;
-            transform: translateX(-34px);
-            transition: opacity 0.65s var(--ease-out-expo) 0.08s, transform 0.65s var(--ease-out-expo) 0.08s;
         }
 
         .hero-slide[data-mood="crimson"] .hero-eyebrow {
@@ -316,17 +334,14 @@
         .hero-headline .line-2 {
             display: block;
             opacity: 0;
-            transform: translateX(-44px);
         }
 
         .hero-headline .line-1 {
             color: #ffffff;
-            transition: opacity 0.7s var(--ease-out-expo) 0.16s, transform 0.7s var(--ease-out-expo) 0.16s;
         }
 
         .hero-headline .line-2 {
             color: rgba(250, 246, 242, 0.84);
-            transition: opacity 0.7s var(--ease-out-expo) 0.26s, transform 0.7s var(--ease-out-expo) 0.26s;
         }
 
         .hero-cta {
@@ -346,12 +361,7 @@
             letter-spacing: 1.8px;
             text-transform: uppercase;
             opacity: 0;
-            transform: translateY(18px);
-            transition:
-                opacity 0.65s var(--ease-out-expo) 0.34s,
-                transform 0.65s var(--ease-out-expo) 0.34s,
-                background 0.25s ease,
-                border-color 0.25s ease;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
 
         .hero-cta:hover {
@@ -376,8 +386,6 @@
             gap: 6px;
             margin-bottom: 14px;
             opacity: 0;
-            transform: translateX(30px);
-            transition: opacity 0.65s var(--ease-out-expo) 0.2s, transform 0.65s var(--ease-out-expo) 0.2s;
         }
 
         .hero-counter-cur {
@@ -399,19 +407,31 @@
             color: rgba(250, 246, 242, 0.86);
             text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
             opacity: 0;
-            transform: translateX(34px);
-            transition: opacity 0.7s var(--ease-out-expo) 0.3s, transform 0.7s var(--ease-out-expo) 0.3s;
         }
 
-        /* Estado activo de las animaciones escalonadas */
-        .hero-slide.activo .hero-eyebrow,
-        .hero-slide.activo .hero-headline .line-1,
-        .hero-slide.activo .hero-headline .line-2,
-        .hero-slide.activo .hero-cta,
-        .hero-slide.activo .hero-counter,
+        /* Animaciones escalonadas al activar cada slide (escritorio y móvil) */
+        .hero-slide.activo .hero-eyebrow {
+            animation: heroEnterLeft 0.65s var(--ease-out-expo) 0.06s both;
+        }
+
+        .hero-slide.activo .hero-headline .line-1 {
+            animation: heroEnterLeft 0.72s var(--ease-out-expo) 0.15s both;
+        }
+
+        .hero-slide.activo .hero-headline .line-2 {
+            animation: heroEnterLeft 0.72s var(--ease-out-expo) 0.26s both;
+        }
+
+        .hero-slide.activo .hero-cta {
+            animation: heroEnterUp 0.65s var(--ease-out-expo) 0.35s both;
+        }
+
+        .hero-slide.activo .hero-counter {
+            animation: heroEnterRight 0.65s var(--ease-out-expo) 0.16s both;
+        }
+
         .hero-slide.activo .hero-desc {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
+            animation: heroEnterRight 0.72s var(--ease-out-expo) 0.3s both;
         }
 
         /* Barra inferior del Hero: controles < • • > a la izquierda, SÍGUENOS a la derecha */
@@ -1206,7 +1226,6 @@
 
             .hero-photo-stage img {
                 filter: brightness(0.98) contrast(1.03) saturate(1.06);
-                transform: scale(1);
                 object-position: center center;
             }
 
