@@ -866,6 +866,7 @@
             overflow: hidden;
             background: #24201c;
             border: 1px solid var(--border-subtle);
+            cursor: zoom-in;
         }
 
         .preview-img {
@@ -939,20 +940,21 @@
             margin: 0;
         }
 
-        /* BOTTOM SHEET PARA MÓVIL */
+        /* POP-UP CENTRADO DE DETALLE DEL PLATILLO */
         .modal-backdrop {
             position: fixed;
             inset: 0;
             z-index: 300;
-            background: rgba(8, 7, 6, 0.72);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background: rgba(8, 6, 5, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: center;
+            padding: 20px;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.28s ease;
+            transition: opacity 0.26s ease;
         }
 
         .modal-backdrop.abierto {
@@ -960,68 +962,86 @@
             pointer-events: auto;
         }
 
-        .bottom-sheet {
+        .popup-card {
+            position: relative;
             width: 100%;
-            max-width: 540px;
-            max-height: 88vh;
+            max-width: 470px;
+            max-height: 90vh;
             overflow-y: auto;
-            background: #1a1613;
-            border-top: 1px solid rgba(255, 240, 224, 0.14);
-            border-radius: 24px 24px 0 0;
-            padding: 12px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
-            transform: translateY(100%);
-            transition: transform 0.35s var(--ease-smooth);
-            box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+            background: #1b1714;
+            border: 1px solid rgba(255, 240, 224, 0.14);
+            border-radius: 22px;
+            transform: scale(0.92) translateY(10px);
+            opacity: 0;
+            transition: transform 0.32s var(--ease-smooth), opacity 0.26s ease;
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75);
         }
 
-        .modal-backdrop.abierto .bottom-sheet {
-            transform: translateY(0);
+        .modal-backdrop.abierto .popup-card {
+            transform: scale(1) translateY(0);
+            opacity: 1;
         }
 
-        .sheet-handle {
-            width: 42px;
-            height: 5px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.22);
-            margin: 0 auto 14px auto;
+        .popup-media {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #24201c;
+            overflow: hidden;
         }
 
-        .sheet-close-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
+        .popup-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
-        .sheet-close-btn {
-            width: 34px;
-            height: 34px;
+        .popup-media::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(12, 9, 7, 0.45) 0%, transparent 32%, transparent 74%, rgba(27, 23, 20, 0.92) 100%);
+            pointer-events: none;
+        }
+
+        .popup-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 5;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            border: 1px solid var(--border-subtle);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(15, 12, 10, 0.68);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
             font-size: 0.95rem;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        .sheet-img-wrap {
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            border-radius: 16px;
-            overflow: hidden;
-            background: #24201c;
-            margin-bottom: 16px;
-            border: 1px solid var(--border-subtle);
+        .popup-close-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: scale(1.06);
         }
 
-        .sheet-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
+        .popup-body {
+            padding: 18px 22px 24px 22px;
+        }
+
+        .popup-cat-row {
+            margin-bottom: 10px;
+        }
+
+        .popup-card.sin-imagen .popup-body {
+            padding-top: 22px;
+            padding-right: 58px;
         }
 
         /* SKELETON Y ESTADO VACÍO */
@@ -1419,7 +1439,7 @@
         </div>
 
         <aside class="preview-panel" id="previewPanel">
-            <div class="preview-img-wrapper">
+            <div class="preview-img-wrapper" id="previewImgTrigger" title="Ampliar platillo">
                 <img src="" id="previewImg" class="preview-img" alt="Platillo seleccionado" onerror="this.src='https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80';">
             </div>
             <span class="preview-cat-badge" id="previewCat">Menú</span>
@@ -1435,26 +1455,27 @@
         </aside>
     </main>
 
-    <!-- BOTTOM SHEET PARA MÓVIL -->
-    <div class="modal-backdrop" id="modalDetalle" aria-hidden="true">
-        <div class="bottom-sheet" id="bottomSheet">
-            <div class="sheet-handle"></div>
-            <div class="sheet-close-row">
-                <span class="preview-cat-badge" id="sheetCat">Menú</span>
-                <button type="button" class="sheet-close-btn" id="btnCerrarSheet" aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+    <!-- POP-UP CENTRADO PARA FOTO Y DESCRIPCIÓN -->
+    <div class="modal-backdrop" id="modalDetalle" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="popup-card" id="popupCard">
+            <button type="button" class="popup-close-btn" id="btnCerrarPopup" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="popup-media" id="popupImgWrap">
+                <img src="" id="popupImg" alt="Platillo" onerror="this.parentElement.style.display='none'">
             </div>
-            <div class="sheet-img-wrap" id="sheetImgWrap">
-                <img src="" id="sheetImg" alt="Platillo" onerror="this.style.display='none'">
+            <div class="popup-body">
+                <div class="popup-cat-row">
+                    <span class="preview-cat-badge" id="popupCat">Menú</span>
+                </div>
+                <div class="preview-header" style="margin-bottom: 12px;">
+                    <h3 class="preview-titulo" id="popupTitulo"></h3>
+                    <span class="preview-precio" id="popupPrecio"></span>
+                </div>
+                <div class="preview-divider" style="margin-bottom: 12px;"></div>
+                <p class="preview-desc-titulo">Descripción</p>
+                <p class="preview-desc" id="popupDesc"></p>
             </div>
-            <div class="preview-header" style="margin-bottom: 12px;">
-                <h3 class="preview-titulo" id="sheetTitulo"></h3>
-                <span class="preview-precio" id="sheetPrecio"></span>
-            </div>
-            <div class="preview-divider" style="margin-bottom: 12px;"></div>
-            <p class="preview-desc-titulo">Descripción</p>
-            <p class="preview-desc" id="sheetDesc"></p>
         </div>
     </div>
 
@@ -1976,7 +1997,7 @@
                         : 'Delicioso platillo preparado al momento.';
                     const tieneImg = Boolean(item.Imagen && item.Imagen.trim() !== '');
                     const miniImg = tieneImg
-                        ? `<div class="item-thumb-wrap"><img src="${escaparHTML(item.Imagen.trim())}" class="item-img-mini" loading="lazy" alt="${escaparHTML(item.Producto)}" onerror="this.parentElement.style.display='none'"></div>`
+                        ? `<div class="item-thumb-wrap" onclick="event.stopPropagation(); abrirPopupPorIndice(${item._posicion})" title="Ver foto y descripción"><img src="${escaparHTML(item.Imagen.trim())}" class="item-img-mini" loading="lazy" alt="${escaparHTML(item.Producto)}" onerror="this.parentElement.style.display='none'"></div>`
                         : '';
 
                     HTMLCompleto += `
@@ -2059,9 +2080,12 @@
             secciones.forEach(sec => scrollObserver.observe(sec));
         }
 
-        function seleccionarPorIndice(index, abrirModalEnMovil = true) {
+        let indiceSeleccionadoActual = 0;
+
+        function seleccionarPorIndice(index, abrirPopupEnMovil = true) {
             const item = listaMenuVisible[index];
             if (!item) return;
+            indiceSeleccionadoActual = index;
 
             document.querySelectorAll('.item-card').forEach(card => card.classList.remove('seleccionado'));
             const tarjetaSeleccionada = document.getElementById(`item-card-${index}`);
@@ -2083,84 +2107,68 @@
                 document.getElementById('previewTitulo').innerText = item.Producto;
                 document.getElementById('previewPrecio').innerText = item.Precio;
                 document.getElementById('previewDesc').innerText = descText;
-            } else if (abrirModalEnMovil) {
-                abrirBottomSheet(item, descText);
+            } else if (abrirPopupEnMovil) {
+                abrirPopup(item, descText);
             }
         }
 
-        // BOTTOM SHEET MÓVIL
-        const modalDetalle = document.getElementById('modalDetalle');
-        const bottomSheet = document.getElementById('bottomSheet');
-        const btnCerrarSheet = document.getElementById('btnCerrarSheet');
+        function abrirPopupPorIndice(index) {
+            const item = listaMenuVisible[index];
+            if (!item) return;
+            seleccionarPorIndice(index, false);
+            const descText = (item.Descripción && item.Descripción.trim() !== '-' && item.Descripción.trim() !== '')
+                ? item.Descripción.trim()
+                : 'Delicioso platillo preparado al momento.';
+            abrirPopup(item, descText);
+        }
 
-        function abrirBottomSheet(item, descText) {
-            const sheetImgWrap = document.getElementById('sheetImgWrap');
-            const sheetImg = document.getElementById('sheetImg');
+        // POP-UP CENTRADO
+        const modalDetalle = document.getElementById('modalDetalle');
+        const popupCard = document.getElementById('popupCard');
+        const btnCerrarPopup = document.getElementById('btnCerrarPopup');
+        const previewImgTrigger = document.getElementById('previewImgTrigger');
+
+        if (previewImgTrigger) {
+            previewImgTrigger.addEventListener('click', () => {
+                abrirPopupPorIndice(indiceSeleccionadoActual);
+            });
+        }
+
+        function abrirPopup(item, descText) {
+            const popupImgWrap = document.getElementById('popupImgWrap');
+            const popupImg = document.getElementById('popupImg');
 
             if (item.Imagen && item.Imagen.trim() !== '') {
-                sheetImg.style.display = 'block';
-                sheetImg.src = item.Imagen.trim();
-                sheetImgWrap.style.display = 'block';
+                popupImg.src = item.Imagen.trim();
+                popupImgWrap.style.display = 'block';
+                popupCard.classList.remove('sin-imagen');
             } else {
-                sheetImgWrap.style.display = 'none';
+                popupImgWrap.style.display = 'none';
+                popupCard.classList.add('sin-imagen');
             }
 
-            document.getElementById('sheetCat').innerText = item.Categoría;
-            document.getElementById('sheetTitulo').innerText = item.Producto;
-            document.getElementById('sheetPrecio').innerText = item.Precio;
-            document.getElementById('sheetDesc').innerText = descText;
+            document.getElementById('popupCat').innerText = item.Categoría;
+            document.getElementById('popupTitulo').innerText = item.Producto;
+            document.getElementById('popupPrecio').innerText = item.Precio;
+            document.getElementById('popupDesc').innerText = descText;
 
             modalDetalle.classList.add('abierto');
             modalDetalle.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
         }
 
-        function cerrarBottomSheet() {
+        function cerrarPopup() {
             modalDetalle.classList.remove('abierto');
             modalDetalle.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
         }
 
-        btnCerrarSheet.addEventListener('click', cerrarBottomSheet);
+        btnCerrarPopup.addEventListener('click', cerrarPopup);
         modalDetalle.addEventListener('click', (e) => {
-            if (e.target === modalDetalle) cerrarBottomSheet();
+            if (e.target === modalDetalle) cerrarPopup();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') cerrarBottomSheet();
-        });
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 860 && modalDetalle.classList.contains('abierto')) {
-                cerrarBottomSheet();
-            }
-        });
-
-        let sheetInicioY = 0;
-        let sheetDeltaY = 0;
-        bottomSheet.addEventListener('touchstart', (e) => {
-            if (bottomSheet.scrollTop === 0 && e.touches.length === 1) {
-                sheetInicioY = e.touches[0].clientY;
-                sheetDeltaY = 0;
-            }
-        }, { passive: true });
-
-        bottomSheet.addEventListener('touchmove', (e) => {
-            if (sheetInicioY > 0 && bottomSheet.scrollTop === 0) {
-                sheetDeltaY = e.touches[0].clientY - sheetInicioY;
-                if (sheetDeltaY > 0) {
-                    bottomSheet.style.transition = 'none';
-                    bottomSheet.style.transform = `translateY(${sheetDeltaY}px)`;
-                }
-            }
-        }, { passive: true });
-
-        bottomSheet.addEventListener('touchend', () => {
-            if (sheetInicioY > 0) {
-                bottomSheet.style.transition = '';
-                bottomSheet.style.transform = '';
-                if (sheetDeltaY > 95) cerrarBottomSheet();
-                sheetInicioY = 0;
-                sheetDeltaY = 0;
-            }
+            if (e.key === 'Escape') cerrarPopup();
         });
 
         // BUSCADOR INSTANTÁNEO
