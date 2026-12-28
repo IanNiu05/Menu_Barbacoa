@@ -8,7 +8,7 @@
     <!-- Tipografías editoriales y cálidas -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,700;1,900&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;1,700;1,900&family=Outfit:wght@600;700;800&family=Playball&family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Librería para leer los CSV de Google Sheets -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -786,6 +786,13 @@
             transition: transform 0.45s var(--ease-smooth);
         }
 
+        .item-img-mini[src$="_cutout.png"],
+        .preview-img[src$="_cutout.png"],
+        .popup-media img[src$="_cutout.png"] {
+            object-fit: contain;
+            padding: 6px;
+        }
+
         .item-card:hover .item-img-mini {
             transform: scale(1.07);
         }
@@ -1173,6 +1180,511 @@
         }
 
         /* =====================================================
+           CARTA LIMPIA DE BEBIDAS (SIN DIVISIONES — SOLO NOMBRES Y PRECIOS)
+        ===================================================== */
+        .bebidas-wrapper {
+            max-width: 1180px;
+            margin: 18px auto 12px auto;
+            padding: 0 20px;
+            scroll-margin-top: 76px;
+        }
+
+        .bebidas-sheet {
+            position: relative;
+            border-radius: 24px;
+            padding: 40px 44px 36px 44px;
+            background-color: #171310;
+            background-image:
+                radial-gradient(rgba(240, 179, 90, 0.085) 1px, transparent 1px),
+                radial-gradient(ellipse 75% 240px at 50% 0%, rgba(217, 56, 41, 0.12), transparent 72%);
+            background-size: 22px 22px, 100% 100%;
+            border: 1px solid rgba(240, 179, 90, 0.18);
+            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55);
+        }
+
+        .bebidas-sheet-header {
+            text-align: center;
+            margin-bottom: 34px;
+        }
+
+        .bebidas-sheet-script {
+            font-family: 'Playball', cursive;
+            font-size: clamp(1.5rem, 3vw, 2.05rem);
+            color: var(--gold);
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+
+        .bebidas-sheet-title {
+            font-family: 'Montserrat', sans-serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: clamp(2rem, 4.4vw, 3rem);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .bebidas-sheet-hint {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .bebidas-groups {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 32px 48px;
+        }
+
+        .bebidas-group-full {
+            grid-column: 1 / -1;
+            padding-top: 22px;
+            border-top: 1px dashed rgba(240, 179, 90, 0.22);
+        }
+
+        .bebidas-group-title {
+            font-family: 'Montserrat', sans-serif;
+            font-style: italic;
+            font-weight: 800;
+            font-size: 0.84rem;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bebidas-group-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(240, 179, 90, 0.35), transparent);
+        }
+
+        .bebidas-clean-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .bebidas-group-full .bebidas-clean-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 48px;
+        }
+
+        .bebida-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding: 10px 12px;
+            margin: 0 -12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.22s ease, transform 0.22s var(--ease-smooth);
+        }
+
+        .bebida-row:hover {
+            background: rgba(255, 255, 255, 0.055);
+            transform: translateX(4px);
+        }
+
+        .bebida-row:active {
+            transform: scale(0.99);
+        }
+
+        .bebida-row-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--item-color, var(--gold));
+            flex-shrink: 0;
+            align-self: center;
+            box-shadow: 0 0 8px var(--item-color, var(--gold));
+        }
+
+        .bebida-row-name {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            transition: color 0.2s ease;
+        }
+
+        .bebida-row:hover .bebida-row-name {
+            color: #ffffff;
+        }
+
+        .bebida-row-dots {
+            flex: 1;
+            min-width: 18px;
+            border-bottom: 1.5px dotted rgba(255, 240, 224, 0.22);
+            transform: translateY(-3px);
+        }
+
+        .bebida-row-price {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: var(--gold);
+            white-space: nowrap;
+        }
+
+        /* =====================================================
+           VISOR INTERACTIVO ESTILO BREWERY SLIDER (50/50 + BEBIDA FLOTANTE)
+        ===================================================== */
+        .brewery-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 350;
+            background: rgba(7, 5, 6, 0.84);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        .brewery-backdrop.abierto {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .brewery-modal {
+            --brew-color: #d9264b;
+            position: relative;
+            width: 100%;
+            max-width: 980px;
+            height: min(590px, 88vh);
+            border-radius: 22px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 46% 54%;
+            background: #21181f;
+            border: 1px solid rgba(255, 240, 224, 0.14);
+            box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8);
+            transform: scale(0.93);
+            opacity: 0;
+            transition: transform 0.35s var(--ease-smooth), opacity 0.28s ease;
+        }
+
+        .brewery-backdrop.abierto .brewery-modal {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Mitad izquierda: Fondo atmosférico único por bebida */
+        .brewery-left {
+            position: relative;
+            overflow: hidden;
+            background: #171115;
+        }
+
+        .brewery-left-bg {
+            position: absolute;
+            inset: -14%;
+            background-size: cover;
+            background-position: center;
+            filter: blur(18px) brightness(0.68) saturate(1.25);
+            transform: scale(1.06);
+            transition: opacity 0.55s ease, transform 0.7s var(--ease-out-expo);
+        }
+
+        .brewery-left-tint {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 65% 45%, var(--brew-color), transparent 72%),
+                linear-gradient(155deg, rgba(16, 11, 14, 0.35) 0%, rgba(16, 11, 14, 0.68) 100%);
+            mix-blend-mode: normal;
+            opacity: 0.76;
+            transition: background 0.65s ease;
+        }
+
+        .brewery-brand-mark {
+            position: absolute;
+            top: 24px;
+            left: 28px;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .brewery-brand-script {
+            font-family: 'Playball', cursive;
+            font-size: 1.7rem;
+            color: #ffffff;
+            line-height: 1;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+        }
+
+        .brewery-brand-sub {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.64rem;
+            font-weight: 800;
+            letter-spacing: 2.8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.78);
+            margin-top: 2px;
+        }
+
+        /* Mitad derecha: Panel sólido oscuro carbón-ciruela (como Brewery #21181F) */
+        .brewery-right {
+            position: relative;
+            background: #21181f;
+            padding: 48px 36px 40px clamp(148px, 17vw, 180px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .brewery-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            z-index: 15;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 11, 14, 0.65);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .brewery-close:hover {
+            background: var(--brew-color);
+            border-color: transparent;
+            transform: scale(1.08);
+        }
+
+        .brewery-copy {
+            position: relative;
+            z-index: 4;
+        }
+
+        .brewery-headline-top {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 800;
+            font-size: clamp(1.7rem, 3.2vw, 2.65rem);
+            line-height: 1.04;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .brewery-headline-script {
+            font-family: 'Playball', cursive;
+            font-size: clamp(2.1rem, 4.1vw, 3.35rem);
+            line-height: 0.98;
+            color: var(--brew-color);
+            margin: 2px 0 18px 0;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+            transition: color 0.5s ease;
+        }
+
+        .brewery-desc {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.94rem;
+            line-height: 1.7;
+            color: rgba(250, 246, 242, 0.8);
+            margin-bottom: 24px;
+            max-width: 320px;
+        }
+
+        .brewery-price-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            border-radius: 999px;
+            background: var(--brew-color);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: 0.4px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+            transition: background 0.5s ease;
+        }
+
+        /* Bebida flotando SIN FONDO exactamente sobre la línea central */
+        .brewery-center-stage {
+            position: absolute;
+            left: 46%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            width: clamp(240px, 28vw, 300px);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes brewDropFromTop {
+            0% { opacity: 0; transform: translateY(-90px) scale(0.92); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes brewRiseFromBottom {
+            0% { opacity: 0; transform: translateY(90px) scale(0.92); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes brewBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes brewTextIn {
+            0% { opacity: 0; transform: translateY(22px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .brewery-drink-cutout {
+            width: 100%;
+            max-height: 430px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brewery-drink-cutout img {
+            width: 100%;
+            height: auto;
+            max-height: 430px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 26px 26px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 32px color-mix(in srgb, var(--brew-color) 32%, transparent));
+        }
+
+        .brewery-drink-cutout.dir-down {
+            animation:
+                brewDropFromTop 0.55s var(--ease-out-expo) both,
+                brewBob 3.8s ease-in-out 0.55s infinite;
+        }
+
+        .brewery-drink-cutout.dir-up {
+            animation:
+                brewRiseFromBottom 0.55s var(--ease-out-expo) both,
+                brewBob 3.8s ease-in-out 0.55s infinite;
+        }
+
+        .brewery-drink-card {
+            width: 225px;
+            aspect-ratio: 3 / 4;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.24);
+            background: #171215;
+            box-shadow:
+                0 28px 60px rgba(0, 0, 0, 0.72),
+                0 0 46px -10px var(--brew-color);
+        }
+
+        .brewery-drink-card.dir-down {
+            animation:
+                brewDropFromTop 0.55s var(--ease-out-expo) both,
+                brewBob 3.8s ease-in-out 0.55s infinite;
+        }
+
+        .brewery-drink-card.dir-up {
+            animation:
+                brewRiseFromBottom 0.55s var(--ease-out-expo) both,
+                brewBob 3.8s ease-in-out 0.55s infinite;
+        }
+
+        .brewery-drink-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .brewery-drink-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 20px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 35%, var(--brew-color), #1a1318 82%);
+            color: #ffffff;
+        }
+
+        .brewery-drink-fallback i {
+            font-size: 3.4rem;
+        }
+
+        .brewery-drink-fallback span {
+            font-family: 'Playball', cursive;
+            font-size: 1.55rem;
+        }
+
+        .brewery-copy.animar {
+            animation: brewTextIn 0.5s var(--ease-out-expo) both;
+        }
+
+        /* Controles verticales ^ / v abajo a la derecha (firma visual de Brewery) */
+        .brewery-nav {
+            position: absolute;
+            right: 24px;
+            bottom: 22px;
+            z-index: 12;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brewery-counter {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.5);
+            margin-right: 4px;
+            letter-spacing: 1.2px;
+        }
+
+        .brewery-arrow {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .brewery-arrow:hover {
+            background: var(--brew-color);
+            border-color: transparent;
+            transform: scale(1.08);
+        }
+
+        /* =====================================================
            RESPONSIVE (TABLET Y CELULAR — FOTO LIMPIA SIN TEXTO ENCIMA)
         ===================================================== */
         @keyframes heroMobileFade {
@@ -1363,6 +1875,72 @@
             .item-card:hover {
                 transform: none;
             }
+
+            .bebidas-sheet {
+                padding: 28px 20px 24px 20px;
+            }
+
+            .bebidas-groups,
+            .bebidas-group-full .bebidas-clean-list {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .bebidas-group-full .bebidas-clean-list {
+                gap: 4px;
+            }
+
+            .brewery-modal {
+                grid-template-columns: 1fr;
+                grid-template-rows: 220px 1fr;
+                height: auto;
+                max-height: 90vh;
+                max-width: 440px;
+                overflow-y: auto;
+            }
+
+            .brewery-brand-mark {
+                top: 16px;
+                left: 18px;
+            }
+
+            .brewery-brand-script {
+                font-size: 1.35rem;
+            }
+
+            .brewery-center-stage {
+                left: 50%;
+                top: 195px;
+                width: 210px;
+            }
+
+            .brewery-drink-cutout,
+            .brewery-drink-cutout img {
+                max-height: 270px;
+            }
+
+            .brewery-drink-card {
+                width: 170px;
+            }
+
+            .brewery-right {
+                padding: 132px 24px 72px 24px;
+                text-align: center;
+                align-items: center;
+            }
+
+            .brewery-desc {
+                max-width: 100%;
+                font-size: 0.88rem;
+                margin-bottom: 18px;
+            }
+
+            .brewery-nav {
+                left: 0;
+                right: 0;
+                bottom: 16px;
+                justify-content: center;
+            }
         }
     </style>
 </head>
@@ -1455,6 +2033,48 @@
         </aside>
     </main>
 
+    <!-- CARTA LIMPIA DE BEBIDAS -->
+    <section id="bebidas" class="bebidas-wrapper" style="display:none;"></section>
+
+    <!-- VISOR ESTILO BREWERY SLIDER PARA BEBIDAS -->
+    <div class="brewery-backdrop" id="breweryBackdrop" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="brewery-modal" id="breweryModal">
+            <button type="button" class="brewery-close" id="btnCerrarBrewery" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="brewery-left">
+                <div class="brewery-left-bg" id="breweryLeftBg"></div>
+                <div class="brewery-left-tint"></div>
+                <div class="brewery-brand-mark">
+                    <div class="brewery-brand-script">i' Barbacoa</div>
+                    <div class="brewery-brand-sub">Carta de Bebidas</div>
+                </div>
+            </div>
+
+            <div class="brewery-center-stage" id="breweryCenterStage"></div>
+
+            <div class="brewery-right">
+                <div class="brewery-copy" id="breweryCopy">
+                    <h3 class="brewery-headline-top" id="breweryTitleTop"></h3>
+                    <div class="brewery-headline-script" id="breweryTitleScript"></div>
+                    <p class="brewery-desc" id="breweryDesc"></p>
+                    <span class="brewery-price-pill" id="breweryPrice"></span>
+                </div>
+
+                <div class="brewery-nav">
+                    <span class="brewery-counter" id="breweryCounter"></span>
+                    <button type="button" class="brewery-arrow" id="btnBrewUp" aria-label="Bebida anterior">
+                        <i class="fa-solid fa-chevron-up"></i>
+                    </button>
+                    <button type="button" class="brewery-arrow" id="btnBrewDown" aria-label="Siguiente bebida">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- POP-UP CENTRADO PARA FOTO Y DESCRIPCIÓN -->
     <div class="modal-backdrop" id="modalDetalle" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="popup-card" id="popupCard">
@@ -1493,7 +2113,7 @@
     <script>
         const sheetID = '1Yf2x7wxdH5qiP4b8KOpgBHB_WQ51O83VQT4y6D4dZPU';
         const urlMenuCSV = `https://docs.google.com/spreadsheets/d/${sheetID}/export?format=csv`;
-        const urlSheetCSV = (nombreHoja) => `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(nombreHoja)}`;
+        const urlSheetCSV = (nombreHoja) => `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(nombreHoja)}`;
         const urlCategoriasCSV = urlSheetCSV('Categorias');
         const urlPromosCSV = urlSheetCSV('Promos');
         const urlRedesCSV = urlSheetCSV('Redes');
@@ -1523,6 +2143,10 @@
 
         function dividirEnDosLineas(titulo) {
             const limpio = String(titulo || '').trim();
+            if (limpio.includes('|')) {
+                const partes = limpio.split('|');
+                return [partes[0].trim(), partes.slice(1).join(' ').trim()];
+            }
             if (limpio.includes('+')) {
                 const partes = limpio.split('+');
                 return [partes[0].trim(), '+ ' + partes.slice(1).join('+').trim()];
@@ -1606,7 +2230,8 @@
                                 Producto: producto,
                                 Precio: String(obtenerCampo(fila, ['precio', 'costo']) || '').trim(),
                                 Descripción: String(obtenerCampo(fila, ['descripcion', 'detalle']) || '').trim(),
-                                Imagen: String(obtenerCampo(fila, ['imagen', 'img', 'foto']) || '').trim()
+                                Imagen: String(obtenerCampo(fila, ['imagen', 'img', 'foto']) || '').trim(),
+                                Color: String(obtenerCampo(fila, ['color', 'tema', 'acento']) || '').trim()
                             });
                         });
                     });
@@ -1714,14 +2339,15 @@
                     const imagen = obtenerCampo(p, ['imagen', 'img', 'foto']) || Object.values(p)[2] || '';
                     const estado = obtenerCampo(p, ['estado', 'status']) || 'Activo';
                     const desc = obtenerCampo(p, ['descripcion', 'detalle', 'subtitulo']) || descripcionesDefault[idx % descripcionesDefault.length];
-                    const cta = obtenerCampo(p, ['boton', 'cta']) || 'Ver menú';
+                    const ctaRaw = obtenerCampo(p, ['boton', 'cta']);
+                    const cta = String(ctaRaw || '').trim();
                     return {
                         titulo: String(titulo).trim(),
                         etiqueta: String(etiqueta).trim(),
                         imagen: String(imagen).trim(),
                         estado: String(estado).trim(),
                         descripcion: String(desc).trim(),
-                        cta: String(cta).trim()
+                        cta: cta
                     };
                 }).filter(p => p.titulo !== '' && (normalizarTexto(p.estado).includes('activ') || p.estado === ''));
             }
@@ -1729,23 +2355,23 @@
             if (promosActivas.length === 0) {
                 promosActivas = [
                     {
-                        titulo: "1 kg de Barbacoa + Consomé Gratis",
-                        etiqueta: "Especial del Día 🔥",
-                        imagen: "img/CuartitoB.jpg",
-                        descripcion: descripcionesDefault[0],
-                        cta: "Explorar menú"
-                    },
-                    {
-                        titulo: "Chilaquiles + Café de Olla por $149",
+                        titulo: "Chilaquiles + Café de Olla por $140",
                         etiqueta: "Paquete Mañanero ☕",
                         imagen: "img/chilaquiles.jpg",
-                        descripcion: descripcionesDefault[1],
-                        cta: "Ver chilaquiles"
+                        descripcion: "Empieza la mañana con nuestros chilaquiles con costra de queso dorada y un café tradicional de olla recién hecho por solo $140.",
+                        cta: ""
+                    },
+                    {
+                        titulo: "Prueba Nuestras | Bebidas Especiales",
+                        etiqueta: "Refrescantes y Calientes 🥤",
+                        imagen: "img/banner_bebidas.jpg",
+                        descripcion: "Sodas italianas, frappés, cafés especiales y aguas frescas de temporada. ¡Pregunta por las bebidas disponibles hoy!",
+                        cta: "Ver bebidas"
                     }
                 ];
             }
 
-            const moods = ['amber', 'crimson'];
+            const moods = ['crimson', 'amber'];
             totalSlidesGlobal = promosActivas.length;
             slideActual = 0;
             track.innerHTML = '';
@@ -1755,7 +2381,16 @@
                 const img = p.imagen ? p.imagen : FALLBACK_IMG;
                 const [linea1, linea2] = dividirEnDosLineas(p.titulo);
                 const mood = moods[i % moods.length];
-                const destinoHref = normalizarTexto(p.titulo).includes('chilaquil') ? '#chilaquiles' : '#menuInicio';
+                const tNorm = normalizarTexto(`${p.titulo} ${p.cta}`);
+                const esBebidas = tNorm.includes('bebida') || tNorm.includes('frappe') || tNorm.includes('soda');
+                const destinoHref = esBebidas
+                    ? '#bebidas'
+                    : (tNorm.includes('chilaquil') ? '#chilaquiles' : '#menuInicio');
+                const ctaHTML = p.cta
+                    ? (esBebidas
+                        ? `<button type="button" class="hero-cta" onclick="abrirVisorBebidasDesdeBanner()">${escaparHTML(p.cta)}</button>`
+                        : `<a href="${destinoHref}" class="hero-cta">${escaparHTML(p.cta)}</a>`)
+                    : '';
 
                 const tagTitulo = i === 0 ? 'h1' : 'h2';
                 track.innerHTML += `
@@ -1772,7 +2407,7 @@
                                     <span class="line-1">${escaparHTML(linea1)}</span>
                                     ${linea2 ? `<span class="line-2">${escaparHTML(linea2)}</span>` : ''}
                                 </${tagTitulo}>
-                                <a href="${destinoHref}" class="hero-cta">${escaparHTML(p.cta)}</a>
+                                ${ctaHTML}
                             </div>
                             <div class="hero-center-spacer"></div>
                             <div class="hero-right">
@@ -1947,20 +2582,262 @@
             });
         }
 
+        let listaBebidasCarta = [];
+        let bebidaActivaIdx = 0;
+
+        function obtenerColorBebida(item) {
+            if (item.Color && /^#[0-9a-f]{3,8}$/i.test(item.Color.trim())) {
+                return item.Color.trim();
+            }
+            const t = normalizarTexto(`${item.Producto} ${item.Descripción}`);
+            if (t.includes('frutos rojos') || t.includes('fresa') || t.includes('jamaica')) return '#d9264b';
+            if (t.includes('manzana verde') || t.includes('limon') || t.includes('pepino')) return '#1db954';
+            if (t.includes('matcha') || t.includes('pistache')) return '#6ea84f';
+            if (t.includes('chocolate') || t.includes('moka') || t.includes('abuelita')) return '#b55d2b';
+            if (t.includes('capuchino') || t.includes('latte') || t.includes('horchata')) return '#d49a62';
+            if (t.includes('cafe') || t.includes('expreso') || t.includes('espresso')) return '#c47a34';
+            if (t.includes('agua simple')) return '#3a8fb7';
+            if (t.includes('temporada')) return '#e08e2c';
+            return '#d93829';
+        }
+
+        function obtenerIconoBebida(item) {
+            const t = normalizarTexto(item.Producto);
+            if (t.includes('cafe') || t.includes('capuchino') || t.includes('expreso')) return 'fa-solid fa-mug-hot';
+            if (t.includes('agua simple')) return 'fa-solid fa-droplet';
+            if (t.includes('embotellado')) return 'fa-solid fa-bottle-water';
+            return 'fa-solid fa-glass-water';
+        }
+
+        function dividirNombreBebida(nombre) {
+            const limpio = String(nombre || '').trim();
+            const lower = normalizarTexto(limpio);
+            if (lower.startsWith('soda italiana de ')) {
+                return ['Soda Italiana', limpio.slice(17).trim()];
+            }
+            if (lower.startsWith('frappe de ')) {
+                return ['Frappé de', limpio.slice(10).trim()];
+            }
+            if (lower.startsWith('cafe de ')) {
+                return ['Café de', limpio.slice(8).trim()];
+            }
+            if (lower.startsWith('cafe ')) {
+                return ['Café', limpio.slice(5).trim()];
+            }
+            const palabras = limpio.split(/\s+/);
+            if (palabras.length === 1) {
+                return ['Especial de la Casa', limpio];
+            }
+            const mitad = Math.ceil(palabras.length / 2);
+            return [palabras.slice(0, mitad).join(' '), palabras.slice(mitad).join(' ')];
+        }
+
+        function clasificarGrupoBebida(item) {
+            const t = normalizarTexto(item.Producto);
+            if (t.includes('soda') || t.includes('frappe')) return 'especiales';
+            if (t.includes('cafe') || t.includes('capuchino') || t.includes('expreso') || t.includes('latte')) return 'cafes';
+            return 'clasicas';
+        }
+
+        function renderizarCartaBebidas(bebidas) {
+            const wrapper = document.getElementById('bebidas');
+            listaBebidasCarta = bebidas || [];
+            bebidaActivaIdx = 0;
+
+            if (!listaBebidasCarta.length) {
+                wrapper.style.display = 'none';
+                wrapper.innerHTML = '';
+                return;
+            }
+
+            const grupos = { especiales: [], cafes: [], clasicas: [] };
+            listaBebidasCarta.forEach((b, idx) => {
+                grupos[clasificarGrupoBebida(b)].push({ ...b, _idx: idx });
+            });
+
+            function crearFilas(lista) {
+                return lista.map(b => {
+                    const color = obtenerColorBebida(b);
+                    return `
+                        <li class="bebida-row" style="--item-color:${escaparHTML(color)}" onclick="abrirBreweryBebida(${b._idx}, 'down')">
+                            <span class="bebida-row-dot"></span>
+                            <span class="bebida-row-name">${escaparHTML(b.Producto)}</span>
+                            <span class="bebida-row-dots"></span>
+                            <span class="bebida-row-price">${escaparHTML(b.Precio || 'Consultar')}</span>
+                        </li>
+                    `;
+                }).join('');
+            }
+
+            let bloquesHTML = '';
+            if (grupos.especiales.length) {
+                bloquesHTML += `
+                    <div class="bebidas-group">
+                        <h3 class="bebidas-group-title">Sodas Italianas & Frappés</h3>
+                        <ul class="bebidas-clean-list">${crearFilas(grupos.especiales)}</ul>
+                    </div>`;
+            }
+            if (grupos.cafes.length) {
+                bloquesHTML += `
+                    <div class="bebidas-group">
+                        <h3 class="bebidas-group-title">Barra de Café</h3>
+                        <ul class="bebidas-clean-list">${crearFilas(grupos.cafes)}</ul>
+                    </div>`;
+            }
+            if (grupos.clasicas.length) {
+                bloquesHTML += `
+                    <div class="bebidas-group bebidas-group-full">
+                        <h3 class="bebidas-group-title">Aguas Frescas & Refrescos</h3>
+                        <ul class="bebidas-clean-list">${crearFilas(grupos.clasicas)}</ul>
+                    </div>`;
+            }
+
+            wrapper.innerHTML = `
+                <div class="bebidas-sheet">
+                    <div class="bebidas-sheet-header">
+                        <div class="bebidas-sheet-script">Para acompañar</div>
+                        <h2 class="bebidas-sheet-title">Bebidas</h2>
+                        <p class="bebidas-sheet-hint">Presiona cualquier bebida para verla a detalle</p>
+                    </div>
+                    <div class="bebidas-groups">${bloquesHTML}</div>
+                </div>
+            `;
+
+            wrapper.style.display = 'block';
+        }
+
+        const breweryBackdrop = document.getElementById('breweryBackdrop');
+        const breweryModal = document.getElementById('breweryModal');
+        const btnCerrarBrewery = document.getElementById('btnCerrarBrewery');
+        const btnBrewUp = document.getElementById('btnBrewUp');
+        const btnBrewDown = document.getElementById('btnBrewDown');
+
+        const mapaCutoutsBebidas = {
+            'img/soda_frutos_rojos.jpg': 'img/soda_frutos_rojos_cutout.png',
+            'img/soda_manzana_verde.jpg': 'img/soda_manzana_verde_cutout.png',
+            'img/frappe_matcha.jpg': 'img/frappe_matcha_cutout.png',
+            'img/frappe_chocolate_abuelita.jpg': 'img/frappe_chocolate_abuelita_cutout.png',
+            'img/cafe_expreso.jpg': 'img/cafe_expreso_cutout.png',
+            'img/capuchino.jpg': 'img/capuchino_cutout.png',
+            'img/cafe.jpg': 'img/cafe_cutout.png',
+            'img/agua_temporada.jpg': 'img/agua_temporada_cutout.png'
+        };
+
+        function abrirVisorBebidasDesdeBanner() {
+            if (listaBebidasCarta.length > 0) {
+                abrirBreweryBebida(0, 'down');
+            } else {
+                const sec = document.getElementById('bebidas');
+                if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function abrirBreweryBebida(idx, direccion = 'down') {
+            if (!listaBebidasCarta.length) return;
+            bebidaActivaIdx = (idx + listaBebidasCarta.length) % listaBebidasCarta.length;
+            const item = listaBebidasCarta[bebidaActivaIdx];
+            const color = obtenerColorBebida(item);
+            const [topLinea, scriptLinea] = dividirNombreBebida(item.Producto);
+            const descText = (item.Descripción && item.Descripción.trim() !== '-' && item.Descripción.trim() !== '')
+                ? item.Descripción.trim()
+                : 'Pregunta a tu mesero por la disponibilidad de hoy.';
+
+            breweryModal.style.setProperty('--brew-color', color);
+
+            // Fondo izquierdo dinámico con la foto difuminada + tinte del color de la bebida
+            const imgOrig = (item.Imagen || '').trim();
+            const esCutoutDirecto = imgOrig.toLowerCase().endsWith('_cutout.png');
+            const leftBg = document.getElementById('breweryLeftBg');
+            if (imgOrig && !esCutoutDirecto) {
+                leftBg.style.backgroundImage = `url('${imgOrig.replace(/'/g, "\\'")}')`;
+                leftBg.style.opacity = '1';
+            } else {
+                leftBg.style.backgroundImage = 'none';
+                leftBg.style.opacity = '0';
+            }
+
+            // Bebida flotando SIN FONDO en la costura central (con respaldo a tarjeta si no tiene cutout)
+            const stage = document.getElementById('breweryCenterStage');
+            const dirClase = direccion === 'up' ? 'dir-up' : 'dir-down';
+            const cutoutUrl = esCutoutDirecto ? imgOrig : (mapaCutoutsBebidas[imgOrig] || '');
+
+            if (cutoutUrl) {
+                stage.innerHTML = `
+                    <div class="brewery-drink-cutout ${dirClase}">
+                        <img src="${escaparHTML(cutoutUrl)}" alt="${escaparHTML(item.Producto)}" onerror="this.src='${escaparHTML(imgOrig)}'; this.parentElement.className='brewery-drink-card ${dirClase}';">
+                    </div>`;
+            } else if (imgOrig) {
+                stage.innerHTML = `
+                    <div class="brewery-drink-card ${dirClase}">
+                        <img src="${escaparHTML(imgOrig)}" alt="${escaparHTML(item.Producto)}">
+                    </div>`;
+            } else {
+                stage.innerHTML = `
+                    <div class="brewery-drink-card ${dirClase}">
+                        <div class="brewery-drink-fallback">
+                            <i class="${obtenerIconoBebida(item)}"></i>
+                            <span>${escaparHTML(item.Producto)}</span>
+                        </div>
+                    </div>`;
+            }
+
+            // Textos estilo Brewery (re-dispara animación al cambiar)
+            const copy = document.getElementById('breweryCopy');
+            copy.classList.remove('animar');
+            void copy.offsetWidth;
+            copy.classList.add('animar');
+
+            document.getElementById('breweryTitleTop').textContent = topLinea;
+            document.getElementById('breweryTitleScript').textContent = scriptLinea;
+            document.getElementById('breweryDesc').textContent = descText;
+            document.getElementById('breweryPrice').textContent = item.Precio || 'Consultar';
+            document.getElementById('breweryCounter').textContent = `${formatearNumero(bebidaActivaIdx + 1)} / ${formatearNumero(listaBebidasCarta.length)}`;
+
+            breweryBackdrop.classList.add('abierto');
+            breweryBackdrop.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarBreweryBebida() {
+            breweryBackdrop.classList.remove('abierto');
+            breweryBackdrop.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        btnCerrarBrewery.addEventListener('click', cerrarBreweryBebida);
+        btnBrewUp.addEventListener('click', () => abrirBreweryBebida(bebidaActivaIdx - 1, 'up'));
+        btnBrewDown.addEventListener('click', () => abrirBreweryBebida(bebidaActivaIdx + 1, 'down'));
+        breweryBackdrop.addEventListener('click', (e) => {
+            if (e.target === breweryBackdrop) cerrarBreweryBebida();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (!breweryBackdrop.classList.contains('abierto')) return;
+            if (e.key === 'Escape') cerrarBreweryBebida();
+            if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') abrirBreweryBebida(bebidaActivaIdx - 1, 'up');
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') abrirBreweryBebida(bebidaActivaIdx + 1, 'down');
+        });
+
         function renderizarMenu(datos, conservarNav = false) {
             const nav = document.getElementById('barraNav');
             const container = document.getElementById('menuContainer');
+            const bebidasWrapper = document.getElementById('bebidas');
 
-            listaMenuVisible = datos.filter(fila => fila.Categoría && fila.Producto);
+            const todos = datos.filter(fila => fila.Categoría && fila.Producto);
+            const esBusqueda = Boolean(buscadorInput && buscadorInput.value.trim() !== '');
 
-            if (listaMenuVisible.length === 0) {
+            if (todos.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
                         <i class="fa-solid fa-utensils"></i>
                         <p>No encontramos platillos con esa búsqueda. Prueba con otra palabra.</p>
                     </div>`;
+                bebidasWrapper.style.display = 'none';
                 return;
             }
+
+            // Cuando no hay búsqueda activa, Bebidas se muestra en su Carta Interactiva especial abajo
+            const bebidasSolo = esBusqueda ? [] : todos.filter(f => normalizarTexto(f.Categoría) === 'bebidas');
+            listaMenuVisible = esBusqueda ? todos : todos.filter(f => normalizarTexto(f.Categoría) !== 'bebidas');
 
             const categorias = {};
             listaMenuVisible.forEach((item, index) => {
@@ -2021,7 +2898,12 @@
                 esPrimero = false;
             });
 
+            if (!conservarNav && bebidasSolo.length > 0) {
+                nav.innerHTML += `<a href="#bebidas" data-cat="bebidas">Bebidas</a>`;
+            }
+
             container.innerHTML = HTMLCompleto;
+            renderizarCartaBebidas(bebidasSolo);
 
             if (listaMenuVisible.length > 0 && window.innerWidth > 860) {
                 seleccionarPorIndice(0, false);
@@ -2062,7 +2944,7 @@
 
         function configurarScrollSpy() {
             if (scrollObserver) scrollObserver.disconnect();
-            const secciones = document.querySelectorAll('.categoria');
+            const secciones = document.querySelectorAll('.categoria, #bebidas');
             if (!secciones.length || !('IntersectionObserver' in window)) return;
 
             scrollObserver = new IntersectionObserver((entradas) => {
